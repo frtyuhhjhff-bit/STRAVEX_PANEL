@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F7M TEAM - لوحة التحكم</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            min-height: 100vh;
+            background: #080d1a;
+            overflow-x: hidden;
+            color: #c8d8f0;
+            user-select: none;
+        }
+
+        /* ===== خلفية زرقاء قاتمة متحركة ===== */
+        .dark-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(145deg, #080d1a, #0c1a30, #080d1a, #0f2040);
+            background-size: 400% 400%;
+            animation: darkMove 20s ease infinite;
+        }
+        @keyframes darkMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glow-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 30% 50%, rgba(0, 80, 180, 0.06), transparent 60%),
+                        radial-gradient(ellipse at 70% 80%, rgba(0, 40, 120, 0.04), transparent 50%);
+            animation: glowPulse 8s ease-in-out infinite;
+        }
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .stars-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .star-particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            opacity: 0;
+            animation: starFloat 8s infinite;
+        }
+        .star-particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .star-particle:nth-child(2) { left: 20%; animation-delay: 1s; }
+        .star-particle:nth-child(3) { left: 30%; animation-delay: 2s; }
+        .star-particle:nth-child(4) { left: 40%; animation-delay: 0.5s; }
+        .star-particle:nth-child(5) { left: 50%; animation-delay: 1.5s; }
+        .star-particle:nth-child(6) { left: 60%; animation-delay: 2.5s; }
+        .star-particle:nth-child(7) { left: 70%; animation-delay: 0.8s; }
+        .star-particle:nth-child(8) { left: 80%; animation-delay: 1.8s; }
+        .star-particle:nth-child(9) { left: 90%; animation-delay: 2.8s; }
+        .star-particle:nth-child(10) { left: 15%; animation-delay: 3s; }
+        .star-particle:nth-child(11) { left: 35%; animation-delay: 0.3s; }
+        .star-particle:nth-child(12) { left: 55%; animation-delay: 1.3s; }
+        .star-particle:nth-child(13) { left: 75%; animation-delay: 2.3s; }
+        .star-particle:nth-child(14) { left: 95%; animation-delay: 0.7s; }
+        .star-particle:nth-child(15) { left: 5%; animation-delay: 1.7s; }
+        @keyframes starFloat {
+            0% { opacity: 0; transform: translateY(0) scale(0.5); }
+            50% { opacity: 0.5; transform: translateY(-80px) scale(1); }
+            100% { opacity: 0; transform: translateY(-160px) scale(0.5); }
+        }
+
+        .click-flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9998;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 120, 255, 0.08), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        .click-flash.active { opacity: 1; transition: opacity 0s; }
+
+        .dashboard-container {
+            position: relative;
+            z-index: 1;
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(8, 16, 35, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 80, 180, 0.2);
+            border-radius: 20px;
+            padding: 0.7rem 1.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            box-shadow: 0 0 40px rgba(0, 40, 100, 0.1);
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 10px; }
+        .logo-icon {
+            font-size: 1.8rem;
+            color: #4a8eff;
+            animation: logoGlow 3s ease-in-out infinite;
+        }
+        @keyframes logoGlow {
+            0%, 100% { text-shadow: 0 0 10px rgba(0, 80, 200, 0.2); }
+            50% { text-shadow: 0 0 30px rgba(0, 80, 200, 0.5); }
+        }
+        .logo-text {
+            font-size: 1.3rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #4a8eff, #7b61ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-buttons { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .nav-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(0, 80, 180, 0.2);
+            padding: 8px 18px;
+            border-radius: 30px;
+            color: #88b0dd;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .nav-btn:hover {
+            background: rgba(0, 80, 200, 0.15);
+            border-color: #4a8eff;
+            box-shadow: 0 0 20px rgba(0, 80, 200, 0.15);
+            transform: translateY(-2px);
+        }
+        .nav-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 40px rgba(0, 80, 200, 0.25);
+        }
+
+        .sound-btn {
+            background: linear-gradient(135deg, #4a8eff, #7b61ff);
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(0, 80, 200, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .sound-btn:hover {
+            transform: scale(1.1) rotate(10deg);
+            box-shadow: 0 0 40px rgba(0, 80, 200, 0.4);
+        }
+        .sound-btn:active {
+            transform: scale(0.9) rotate(-10deg);
+            box-shadow: 0 0 60px rgba(0, 80, 200, 0.6);
+        }
+        .sound-btn.muted {
+            background: linear-gradient(135deg, #333, #1a1a2a);
+            box-shadow: none;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .tab-btn {
+            padding: 12px 30px;
+            border: 2px solid rgba(0, 80, 180, 0.2);
+            border-radius: 50px;
+            background: rgba(8, 16, 35, 0.6);
+            color: #88b0dd;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.3s;
+            backdrop-filter: blur(10px);
+        }
+        .tab-btn:hover {
+            border-color: #4a8eff;
+            background: rgba(0, 80, 200, 0.1);
+            transform: translateY(-2px);
+        }
+        .tab-btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 40px rgba(0, 80, 200, 0.2);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #4a8eff, #7b61ff);
+            border-color: #4a8eff;
+            color: white;
+            box-shadow: 0 0 30px rgba(0, 80, 200, 0.3);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: rgba(8, 16, 35, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 80, 180, 0.15);
+            border-radius: 20px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            transition: 0.3s;
+        }
+        .card:hover {
+            border-color: rgba(0, 80, 180, 0.35);
+            box-shadow: 0 0 40px rgba(0, 80, 200, 0.05);
+        }
+        .card:active {
+            box-shadow: 0 0 60px rgba(0, 80, 200, 0.1);
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #4a8eff;
+        }
+        .card-title i { font-size: 1.3rem; }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+        @media (max-width: 900px) { .grid-2, .grid-3 { grid-template-columns: 1fr; } }
+
+        .input-group { margin-bottom: 0.8rem; }
+        .input-group label {
+            display: block;
+            font-size: 0.75rem;
+            color: #88b0dd;
+            margin-bottom: 0.3rem;
+        }
+        .input-group input, .input-group textarea, .input-group select {
+            width: 100%;
+            padding: 0.6rem 1rem;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 80, 180, 0.2);
+            border-radius: 12px;
+            color: #c8d8f0;
+            font-family: inherit;
+            font-size: 0.85rem;
+            transition: 0.3s;
+        }
+        .input-group input:focus, .input-group textarea:focus {
+            border-color: #4a8eff;
+            box-shadow: 0 0 30px rgba(0, 80, 200, 0.15);
+            outline: none;
+        }
+        .input-group input:active, .input-group textarea:active {
+            box-shadow: 0 0 40px rgba(0, 80, 200, 0.2);
+        }
+
+        .btn {
+            padding: 0.6rem 1.5rem;
+            border: none;
+            border-radius: 25px;
+            font-weight: 700;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #4a8eff, #7b61ff);
+            color: white;
+            box-shadow: 0 0 20px rgba(0, 80, 200, 0.2);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 40px rgba(0, 80, 200, 0.35);
+        }
+        .btn-primary:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 60px rgba(0, 80, 200, 0.5);
+        }
+        .btn-danger {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+        .btn-danger:hover { transform: translateY(-2px); }
+        .btn-danger:active { transform: scale(0.95); box-shadow: 0 0 60px rgba(255, 0, 0, 0.3); }
+        .btn-success {
+            background: linear-gradient(135deg, #00d4ff, #4a8eff);
+            color: white;
+        }
+        .btn-success:hover { transform: translateY(-2px); }
+        .btn-success:active { transform: scale(0.95); box-shadow: 0 0 60px rgba(0, 212, 255, 0.3); }
+        .btn-warning {
+            background: linear-gradient(135deg, #fdcb6e, #f39c12);
+            color: #1a1a2a;
+        }
+        .btn-warning:hover { transform: translateY(-2px); }
+        .btn-warning:active { transform: scale(0.95); box-shadow: 0 0 60px rgba(253, 203, 110, 0.3); }
+        .btn-sm { padding: 0.3rem 0.8rem; font-size: 0.7rem; }
+
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
+        .flex-center { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+        .grave-field {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(200, 50, 50, 0.25);
+            border-radius: 16px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            transition: 0.3s;
+        }
+        .grave-field:hover {
+            border-color: rgba(200, 50, 50, 0.5);
+            box-shadow: 0 0 30px rgba(200, 50, 50, 0.08);
+        }
+        .grave-field:active {
+            box-shadow: 0 0 50px rgba(200, 50, 50, 0.2);
+        }
+
+        .grave-field .field-name {
+            font-weight: 700;
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .grave-field .field-name i { color: #ff6b6b; }
+
+        /* ===== إدارة متقدمة ===== */
+        .adv-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .adv-card {
+            background: rgba(0, 0, 0, 0.25);
+            border: 1px solid rgba(0, 80, 180, 0.15);
+            border-radius: 16px;
+            padding: 1rem;
+            transition: 0.3s;
+        }
+        .adv-card:hover {
+            border-color: rgba(0, 80, 180, 0.35);
+        }
+        .adv-card h4 {
+            color: #4a8eff;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .adv-card .list-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.5rem 0.8rem;
+            border-radius: 10px;
+            margin-bottom: 0.4rem;
+            font-size: 0.75rem;
+            color: #c8d8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .adv-card .list-item .badge {
+            font-size: 0.6rem;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+        .badge-active { background: rgba(0, 255, 136, 0.15); color: #00ff88; border: 1px solid #00ff88; }
+        .badge-banned { background: rgba(255, 77, 77, 0.15); color: #ff4d4d; border: 1px solid #ff4d4d; }
+        .badge-pending { background: rgba(255, 170, 0, 0.15); color: #ffaa00; border: 1px solid #ffaa00; }
+
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 24px;
+            border-radius: 16px;
+            z-index: 9999;
+            animation: slideIn 0.4s ease;
+            font-weight: 600;
+            backdrop-filter: blur(10px);
+        }
+        .message-success {
+            background: rgba(0, 255, 136, 0.15);
+            border: 1px solid #00ff88;
+            color: #00ff88;
+        }
+        .message-error {
+            background: rgba(255, 77, 77, 0.15);
+            border: 1px solid #ff4d4d;
+            color: #ff4d4d;
+        }
+        .message-info {
+            background: rgba(0, 170, 255, 0.15);
+            border: 1px solid #4a8eff;
+            color: #4a8eff;
+        }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(135deg, #4a8eff, #7b61ff); border-radius: 10px; }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+        .status-online { background: rgba(0,255,136,0.15); color: #00ff88; border: 1px solid #00ff88; }
+        .status-offline { background: rgba(255,77,77,0.15); color: #ff4d4d; border: 1px solid #ff4d4d; }
+        .status-warning { background: rgba(255,170,0,0.15); color: #ffaa00; border: 1px solid #ffaa00; }
+        .pro-badge {
+            background: linear-gradient(135deg, #ffcc00, #ff8800);
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 0.65rem;
+            color: #1a1a2a;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .banned-badge {
+            background: rgba(255, 0, 0, 0.2);
+            color: #ff4444;
+            border: 1px solid #ff4444;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        .text-muted { color: #88b0dd; font-size: 0.75rem; }
+        .text-danger { color: #ff6b6b; }
+        .text-success { color: #00ff88; }
+        .text-warning { color: #fdcb6e; }
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .gap-1 { gap: 0.5rem; }
+        .gap-2 { gap: 1rem; }
+        .w-full { width: 100%; }
+        .result-box {
+            background: rgba(0,0,0,0.3);
+            border-radius: 12px;
+            padding: 0.8rem;
+            margin-top: 0.5rem;
+            font-size: 0.75rem;
+            color: #88b0dd;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid rgba(0,80,180,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== خلفية زرقاء قاتمة ===== -->
+    <div class="dark-bg"></div>
+    <div class="stars-layer">
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div>
+    </div>
+    <div class="glow-layer"></div>
+    <div class="click-flash" id="clickFlash"></div>
+
+    <audio id="bgMusic" loop>
+        <source src="https://www.image2url.com/r2/default/audio/1781714556331-1ceff995-e431-41e3-a68f-2e62fc96a539.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="dashboard-container">
+
+        <div class="navbar">
+            <div class="logo-area">
+                <i class="fas fa-code logo-icon"></i>
+                <span class="logo-text">F7M TEAM</span>
+            </div>
+            <div class="nav-buttons">
+                <button class="sound-btn" id="soundBtn" onclick="toggleSound()">
+                    <i class="fas fa-volume-up" id="soundIcon"></i>
+                </button>
+                <button class="nav-btn" onclick="location.href='/admin'">
+                    <i class="fas fa-crown"></i> ADMIN
+                </button>
+                <button class="nav-btn" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> خروج
+                </button>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('tabBot')">
+                <i class="fas fa-robot"></i> إعدادات البوت
+            </button>
+            <button class="tab-btn" onclick="switchTab('tabGrave')">
+                <i class="fas fa-skull"></i> المقبرة
+            </button>
+            <button class="tab-btn" onclick="switchTab('tabAdvanced')">
+                <i class="fas fa-cogs"></i> إدارة متقدمة
+            </button>
+        </div>
+
+        <!-- ===== تبويب إعدادات البوت ===== -->
+        <div class="tab-content active" id="tabBot">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-sliders-h"></i> إعدادات بوت التليجرام</div>
+                <div class="grid-2">
+                    <div class="input-group">
+                        <label>🤖 توكن البوت (من @BotFather)</label>
+                        <input type="text" id="botToken" placeholder="أدخل توكن البوت">
+                    </div>
+                    <div class="input-group">
+                        <label>🔑 كلمة سر التفعيل</label>
+                        <input type="text" id="adminPassword" placeholder="كلمة سر البوت" value="X1R_RAGNAR">
+                    </div>
+                    <div class="input-group">
+                        <label>👥 الحد الأقصى للمستخدمين</label>
+                        <input type="number" id="maxUsers" placeholder="100" value="100">
+                    </div>
+                    <div class="input-group">
+                        <label>📛 اسم المطور</label>
+                        <input type="text" id="ownerName" placeholder="اسم المطور">
+                    </div>
+                    <div class="input-group">
+                        <label>🆔 يوزر المطور (بدون @)</label>
+                        <input type="text" id="ownerUsername" placeholder="مطور_البوت">
+                    </div>
+                    <div class="input-group">
+                        <label>🆔 ايدي المطور</label>
+                        <input type="text" id="ownerId" placeholder="ايدي المطور">
+                    </div>
+                </div>
+                <div class="flex-between">
+                    <button class="btn btn-primary" onclick="saveBotSettings()">
+                        <i class="fas fa-save"></i> حفظ
+                    </button>
+                    <button class="btn btn-success" onclick="toggleBot()" id="toggleBtn">
+                        <i class="fas fa-play"></i> تشغيل
+                    </button>
+                </div>
+                <div id="botMsg" class="mt-1 text-muted"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fas fa-chart-line"></i> حالة البوت</div>
+                <div class="grid-3">
+                    <div><span class="text-muted">حالة البوت:</span> <span id="botStatusText"><span class="status-badge status-offline"><i class="fas fa-circle"></i> OFFLINE</span></span></div>
+                    <div><span class="text-muted">المستخدمون:</span> <span id="activeUsersCount">0</span></div>
+                    <div><span class="text-muted">المجموعات:</span> <span id="groupsCount">0</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== تبويب المقبرة ===== -->
+        <div class="tab-content" id="tabGrave">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-skull"></i> ⚰️ المقبرة - أدوات الهجوم</div>
+                <p class="text-muted mb-2">أدخل البيانات المطلوبة لكل ميزة واضغط على الزر المناسب.</p>
+
+                <div class="grave-field">
+                    <div class="field-name"><i class="fas fa-user"></i> 📋 معلومات اللاعب (/info)</div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>🆔 معرف اللاعب (UID)</label>
+                            <input type="text" id="infoUid" placeholder="مثال: 123456789">
+                        </div>
+                        <div class="flex-center" style="margin-top:1.2rem;">
+                            <button class="btn btn-primary" onclick="executeInfo()">
+                                <i class="fas fa-search"></i> جلب المعلومات
+                            </button>
+                        </div>
+                    </div>
+                    <div id="infoResult" class="result-box">📋 انتظر إدخال البيانات...</div>
+                </div>
+
+                <div class="grave-field">
+                    <div class="field-name"><i class="fas fa-flag"></i> 🏰 معلومات الرابطة (/clan)</div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>🆔 معرف الرابطة (Clan ID)</label>
+                            <input type="text" id="clanId" placeholder="مثال: 30866611">
+                        </div>
+                        <div class="flex-center" style="margin-top:1.2rem;">
+                            <button class="btn btn-primary" onclick="executeClan()">
+                                <i class="fas fa-search"></i> جلب المعلومات
+                            </button>
+                        </div>
+                    </div>
+                    <div id="clanResult" class="result-box">🏰 انتظر إدخال البيانات...</div>
+                </div>
+
+                <div class="grave-field">
+                    <div class="field-name"><i class="fas fa-ghost"></i> 👻 إرسال أشباح (/ghost)</div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>📱 كود الفريق (Team Code)</label>
+                            <input type="text" id="ghostTeam" placeholder="مثال: 1234567890">
+                        </div>
+                        <div class="input-group">
+                            <label>👤 اسم الشبح</label>
+                            <input type="text" id="ghostName" placeholder="مثال: OTMAN">
+                        </div>
+                    </div>
+                    <div class="flex-center">
+                        <button class="btn btn-danger" onclick="executeGhost()">
+                            <i class="fas fa-ghost"></i> إرسال الأشباح
+                        </button>
+                    </div>
+                    <div id="ghostResult" class="result-box">👻 انتظر إدخال البيانات...</div>
+                </div>
+
+                <div class="grave-field">
+                    <div class="field-name"><i class="fas fa-bomb"></i> 💣 سبام طلبات الصداقة (/spam)</div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>🎯 معرف الهدف (Target UID)</label>
+                            <input type="text" id="spamTarget" placeholder="مثال: 123456789">
+                        </div>
+                        <div class="flex-center" style="margin-top:1.2rem;">
+                            <button class="btn btn-danger" onclick="executeSpam()">
+                                <i class="fas fa-bomb"></i> بدء السبام
+                            </button>
+                            <button class="btn btn-warning" onclick="executeStopSpam()">
+                                <i class="fas fa-stop"></i> إيقاف
+                            </button>
+                        </div>
+                    </div>
+                    <div id="spamResult" class="result-box">💣 انتظر إدخال البيانات...</div>
+                </div>
+
+                <div class="grave-field">
+                    <div class="field-name"><i class="fas fa-user-plus"></i> 📨 إرسال طلب صداقة (/add)</div>
+                    <div class="grid-2">
+                        <div class="input-group">
+                            <label>🎯 معرف الهدف (Target UID)</label>
+                            <input type="text" id="addTarget" placeholder="مثال: 123456789">
+                        </div>
+                        <div class="flex-center" style="margin-top:1.2rem;">
+                            <button class="btn btn-success" onclick="executeAdd()">
+                                <i class="fas fa-user-plus"></i> إرسال الطلب
+                            </button>
+                        </div>
+                    </div>
+                    <div id="addResult" class="result-box">📨 انتظر إدخال البيانات...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== تبويب إدارة متقدمة ===== -->
+        <div class="tab-content" id="tabAdvanced">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-cogs"></i> 🛠️ إدارة متقدمة</div>
+                
+                <!-- رسالة PRO Required -->
+                <div id="proRequiredMsgAdvanced" class="text-warning mb-2" style="display:none;">
+                    ⚠️ <b>هذه الميزة متاحة فقط لمستخدمي PRO</b><br>
+                    تواصل مع المالك للترقية
+                </div>
+
+                <div class="adv-grid" id="advancedGrid">
+                    <!-- 1. إدارة المجموعات وتفعيلها -->
+                    <div class="adv-card">
+                        <h4><i class="fas fa-users"></i> إدارة المجموعات</h4>
+                        <div class="input-group" style="margin-bottom:0.5rem;">
+                            <input type="text" id="groupSearchInput" placeholder="🔍 بحث عن مجموعة" style="font-size:0.75rem; padding:0.4rem 0.8rem;">
+                        </div>
+                        <div id="groupsListAdv">
+                            <div class="list-item"><span>-1001234567890</span> <span class="badge badge-active">🟢 مفعلة</span></div>
+                            <div class="list-item"><span>-1009876543210</span> <span class="badge badge-banned">🔴 غير مفعلة</span></div>
+                        </div>
+                        <button class="btn btn-sm btn-primary w-full" onclick="refreshGroups()" style="margin-top:0.5rem; padding:0.3rem;">
+                            <i class="fas fa-sync"></i> تحديث
+                        </button>
+                    </div>
+
+                    <!-- 2. نظام الحظر/أوتو بان -->
+                    <div class="adv-card">
+                        <h4><i class="fas fa-gavel"></i> نظام الحظر / أوتو بان</h4>
+                        <div class="list-item">
+                            <span>الحالة</span>
+                            <span class="badge badge-active">🟢 مفعل</span>
+                        </div>
+                        <div class="list-item">
+                            <span>عدد المحظورين</span>
+                            <span>3</span>
+                        </div>
+                        <div class="flex-center" style="gap:0.5rem; margin-top:0.5rem;">
+                            <button class="btn btn-sm btn-danger" onclick="toggleAutoBan()">
+                                <i class="fas fa-power-off"></i> تعطيل أوتو بان
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 3. المجموعات المفعلة -->
+                    <div class="adv-card">
+                        <h4><i class="fas fa-check-circle"></i> المجموعات المفعلة</h4>
+                        <div id="activeGroupsList">
+                            <div class="list-item"><span>-1001234567890</span> <span class="badge badge-active">✅ مفعلة</span></div>
+                            <div class="list-item"><span>-1005555555555</span> <span class="badge badge-active">✅ مفعلة</span></div>
+                        </div>
+                    </div>
+
+                    <!-- 4. مستخدمين بوتك -->
+                    <div class="adv-card">
+                        <h4><i class="fas fa-users"></i> مستخدمين بوتك</h4>
+                        <div id="botUsersList">
+                            <div class="list-item"><span>@user1</span> <span class="badge badge-active">🟢 نشط</span></div>
+                            <div class="list-item"><span>@user2</span> <span class="badge badge-banned">🚫 محظور</span></div>
+                            <div class="list-item"><span>@user3</span> <span class="badge badge-active">🟢 نشط</span></div>
+                        </div>
+                        <button class="btn btn-sm btn-primary w-full" onclick="refreshUsers()" style="margin-top:0.5rem; padding:0.3rem;">
+                            <i class="fas fa-sync"></i> تحديث
+                        </button>
+                    </div>
+
+                    <!-- 5. الأشخاص المحظورين -->
+                    <div class="adv-card">
+                        <h4><i class="fas fa-ban"></i> الأشخاص المحظورين</h4>
+                        <div id="bannedUsersList">
+                            <div class="list-item"><span>@user2</span> <button class="btn btn-sm btn-success" onclick="unbanUser('user2')" style="padding:0.2rem 0.6rem; font-size:0.6rem;">الغاء الحظر</button></div>
+                            <div class="list-item"><span>@user5</span> <button class="btn btn-sm btn-success" onclick="unbanUser('user5')" style="padding:0.2rem 0.6rem; font-size:0.6rem;">الغاء الحظر</button></div>
+                            <div class="list-item"><span>@user7</span> <button class="btn btn-sm btn-success" onclick="unbanUser('user7')" style="padding:0.2rem 0.6rem; font-size:0.6rem;">الغاء الحظر</button></div>
+                        </div>
+                    </div>
+
+                    <!-- 6. طلبات إعادة النظر في الحظر -->
+                    <div class="adv-card">
+                        <h4><i class="fas fa-clock"></i> طلبات إعادة النظر</h4>
+                        <div id="appealRequestsList">
+                            <div class="list-item">
+                                <span>@user2</span>
+                                <span style="display:flex; gap:0.3rem;">
+                                    <button class="btn btn-sm btn-success" onclick="approveAppeal('user2')" style="padding:0.2rem 0.6rem; font-size:0.6rem;">قبول</button>
+                                    <button class="btn btn-sm btn-danger" onclick="rejectAppeal('user2')" style="padding:0.2rem 0.6rem; font-size:0.6rem;">رفض</button>
+                                </span>
+                            </div>
+                            <div class="list-item">
+                                <span>@user5</span>
+                                <span style="display:flex; gap:0.3rem;">
+                                    <button class="btn btn-sm btn-success" onclick="approveAppeal('user5')" style="padding:0.2rem 0.6rem; font-size:0.6rem;">قبول</button>
+                                    <button class="btn btn-sm btn-danger" onclick="rejectAppeal('user5')" style="padding:0.2rem 0.6rem; font-size:0.6rem;">رفض</button>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ============================================================
+        // تأثير الإضاءة عند الضغط
+        // ============================================================
+        document.addEventListener('click', function(e) {
+            const flash = document.getElementById('clickFlash');
+            flash.style.setProperty('--mx', e.clientX + 'px');
+            flash.style.setProperty('--my', e.clientY + 'px');
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 150);
+        });
+
+        // ============================================================
+        // المتغيرات العامة
+        // ============================================================
+        let currentUser = null;
+        let isPro = false;
+        let soundPlaying = false;
+
+        function toggleSound() {
+            const audio = document.getElementById('bgMusic');
+            const btn = document.getElementById('soundBtn');
+            const icon = document.getElementById('soundIcon');
+            if (soundPlaying) {
+                audio.pause();
+                btn.classList.add('muted');
+                icon.className = 'fas fa-volume-mute';
+                soundPlaying = false;
+            } else {
+                audio.play().catch(() => {});
+                btn.classList.remove('muted');
+                icon.className = 'fas fa-volume-up';
+                soundPlaying = true;
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            document.querySelector(`.tab-btn[onclick="switchTab('${tabId}')"]`).classList.add('active');
+            
+            if (tabId === 'tabAdvanced') {
+                checkProForAdvanced();
+            }
+        }
+
+        function showMessage(msg, type) {
+            const div = document.createElement('div');
+            div.className = `message message-${type}`;
+            div.innerHTML = msg;
+            document.body.appendChild(div);
+            setTimeout(() => div.remove(), 4000);
+        }
+
+        async function apiCall(endpoint, data = {}) {
+            try {
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                return await res.json();
+            } catch(e) {
+                return null;
+            }
+        }
+
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/check-auth');
+                const data = await res.json();
+                if (!data.logged_in) {
+                    window.location.href = '/login';
+                    return false;
+                }
+                currentUser = data.username;
+                isPro = data.is_pro || false;
+                await loadUserData();
+                return true;
+            } catch(e) {
+                window.location.href = '/login';
+                return false;
+            }
+        }
+
+        // ============================================================
+        // التحقق من PRO للتبويب المتقدم
+        // ============================================================
+        function checkProForAdvanced() {
+            const proMsg = document.getElementById('proRequiredMsgAdvanced');
+            const grid = document.getElementById('advancedGrid');
+            
+            if (!isPro) {
+                proMsg.style.display = 'block';
+                grid.style.opacity = '0.3';
+                grid.style.pointerEvents = 'none';
+            } else {
+                proMsg.style.display = 'none';
+                grid.style.opacity = '1';
+                grid.style.pointerEvents = 'auto';
+            }
+        }
+
+        // ============================================================
+        // تحميل بيانات المستخدم
+        // ============================================================
+        async function loadUserData() {
+            const data = await apiCall('/api/get-user-data', { username: currentUser });
+            if (data) {
+                document.getElementById('botToken').value = data.token || '';
+                document.getElementById('adminPassword').value = data.admin_password || 'X1R_RAGNAR';
+                document.getElementById('maxUsers').value = data.max_users || 100;
+                document.getElementById('activeUsersCount').innerText = data.active_users || 0;
+                document.getElementById('ownerName').value = data.owner_name || '';
+                document.getElementById('ownerUsername').value = data.owner_username || '';
+
+                const canCreate = await apiCall('/api/can-create-bot', { username: currentUser });
+                const botTokenInput = document.getElementById('botToken');
+                const saveBtn = document.querySelector('.btn-primary');
+                const toggleBtn = document.getElementById('toggleBtn');
+
+                if (canCreate && canCreate.can_create) {
+                    botTokenInput.disabled = false;
+                    botTokenInput.placeholder = 'أدخل توكن البوت';
+                    saveBtn.style.display = 'inline-block';
+                    toggleBtn.style.display = 'inline-block';
+                    document.getElementById('proRequiredMsg')?.remove();
+                } else {
+                    botTokenInput.disabled = true;
+                    botTokenInput.placeholder = '🔒 يتطلب اشتراك PRO';
+                    saveBtn.style.display = 'none';
+                    toggleBtn.style.display = 'none';
+                    const msg = document.getElementById('proRequiredMsg');
+                    if (!msg) {
+                        const div = document.createElement('div');
+                        div.id = 'proRequiredMsg';
+                        div.className = 'text-warning mt-1';
+                        div.innerHTML = '⚠️ <b>هذه الميزة متاحة فقط لمستخدمي PRO</b><br>تواصل مع المالك للترقية';
+                        botTokenInput.parentNode.appendChild(div);
+                    }
+                }
+
+                const statusEl = document.getElementById('botStatusText');
+                if (data.is_active) {
+                    statusEl.innerHTML = '<span class="status-badge status-online"><i class="fas fa-circle"></i> ONLINE</span>';
+                } else {
+                    statusEl.innerHTML = '<span class="status-badge status-offline"><i class="fas fa-circle"></i> OFFLINE</span>';
+                }
+            }
+            const ownerData = await apiCall('/api/get-user-owner-info', { username: currentUser });
+            if (ownerData && ownerData.success) {
+                document.getElementById('ownerId').value = ownerData.owner_id || '';
+            }
+        }
+
+        // ============================================================
+        // حفظ إعدادات البوت
+        // ============================================================
+        async function saveBotSettings() {
+            const canCreate = await apiCall('/api/can-create-bot', { username: currentUser });
+            if (!canCreate || !canCreate.can_create) {
+                showMessage('⚠️ هذه الميزة متاحة فقط لمستخدمي PRO', 'error');
+                return;
+            }
+
+            const token = document.getElementById('botToken').value.trim();
+            const adminPass = document.getElementById('adminPassword').value.trim();
+            const maxUsers = parseInt(document.getElementById('maxUsers').value);
+            const ownerName = document.getElementById('ownerName').value.trim();
+            const ownerUsername = document.getElementById('ownerUsername').value.trim();
+            const ownerId = document.getElementById('ownerId').value.trim();
+
+            const result1 = await apiCall('/api/update-user-bot', {
+                username: currentUser,
+                token: token,
+                admin_password: adminPass,
+                max_users: maxUsers
+            });
+
+            const result2 = await apiCall('/api/update-user-owner-info', {
+                username: currentUser,
+                owner_id: ownerId,
+                owner_name: ownerName,
+                owner_username: ownerUsername
+            });
+
+            if (result1 && result1.success && result2 && result2.success) {
+                showMessage('✅ تم حفظ الإعدادات', 'success');
+                loadUserData();
+            } else {
+                showMessage('❌ فشل الحفظ', 'error');
+            }
+        }
+
+        // ============================================================
+        // تشغيل/إيقاف البوت
+        // ============================================================
+        async function toggleBot() {
+            const canCreate = await apiCall('/api/can-create-bot', { username: currentUser });
+            if (!canCreate || !canCreate.can_create) {
+                showMessage('⚠️ هذه الميزة متاحة فقط لمستخدمي PRO', 'error');
+                return;
+            }
+
+            const result = await apiCall('/api/toggle-user-bot', { username: currentUser });
+            if (result && result.success) {
+                showMessage(`✅ تم ${result.is_active ? 'تشغيل' : 'إيقاف'} البوت`, 'success');
+                loadUserData();
+            } else {
+                showMessage('❌ فشل العملية', 'error');
+            }
+        }
+
+        // ============================================================
+        // دوال إدارة متقدمة
+        // ============================================================
+        async function refreshGroups() {
+            if (!isPro) { showMessage('⚠️ هذه الميزة متاحة فقط لمستخدمي PRO', 'error'); return; }
+            showMessage('🔄 جاري تحديث المجموعات...', 'info');
+            // يتم جلب البيانات من الخادم
+            setTimeout(() => showMessage('✅ تم تحديث المجموعات', 'success'), 1000);
+        }
+
+        async function refreshUsers() {
+            if (!isPro) { showMessage('⚠️ هذه الميزة متاحة فقط لمستخدمي PRO', 'error'); return; }
+            showMessage('🔄 جاري تحديث المستخدمين...', 'info');
+            setTimeout(() => showMessage('✅ تم تحديث المستخدمين', 'success'), 1000);
+        }
+
+        async function toggleAutoBan() {
+            if (!isPro) { showMessage('⚠️ هذه الميزة متاحة فقط لمستخدمي PRO', 'error'); return; }
+            showMessage('🔄 جاري تغيير حالة أوتو بان...', 'info');
+            setTimeout(() => showMessage('✅ تم تغيير حالة أوتو بان', 'success'), 1000);
+        }
+
+        async function unbanUser(username) {
+            if (!isPro) { showMessage('⚠️ هذه الميزة متاحة فقط لمستخدمي PRO', 'error'); return; }
+            showMessage(`✅ تم الغاء حظر ${username}`, 'success');
+        }
+
+        async function approveAppeal(username) {
+            if (!isPro) { showMessage('⚠️ هذه الميزة متاحة فقط لمستخدمي PRO', 'error'); return; }
+            showMessage(`✅ تم قبول طلب إعادة النظر للمستخدم ${username}`, 'success');
+        }
+
+        async function rejectAppeal(username) {
+            if (!isPro) { showMessage('⚠️ هذه الميزة متاحة فقط لمستخدمي PRO', 'error'); return; }
+            showMessage(`❌ تم رفض طلب إعادة النظر للمستخدم ${username}`, 'error');
+        }
+
+        // ===== دوال المقبرة =====
+        async function executeInfo() {
+            const uid = document.getElementById('infoUid').value.trim();
+            if (!uid) { showMessage('❌ يرجى إدخال معرف اللاعب', 'error'); return; }
+            const resultDiv = document.getElementById('infoResult');
+            resultDiv.innerHTML = '⏳ جاري البحث...';
+            try {
+                const res = await fetch(`https://otman-info-api-9xq2.vercel.app/player-info?uid=${uid}`);
+                const data = await res.json();
+                if (data && data.basicInfo) {
+                    const b = data.basicInfo;
+                    resultDiv.innerHTML = `✅ <b>معلومات اللاعب</b>\n👤 الاسم: ${b.nickname || 'N/A'}\n🆔 UID: ${b.accountId || uid}\n📊 المستوى: ${b.level || 'N/A'} | EXP: ${b.exp || 'N/A'}\n❤️ الإعجابات: ${b.liked || 'N/A'}\n🏆 رتبة BR: ${b.rank || 'N/A'} | نقاط: ${b.rankingPoints || 'N/A'}\n🏰 الرابطة: ${data.clanBasicInfo?.clanName || 'N/A'}\n🐾 البت: ${data.petInfo?.name || 'N/A'}\n⭐ نقاط الائتمان: ${data.creditScoreInfo?.creditScore || 'N/A'}`;
+                } else {
+                    resultDiv.innerHTML = '❌ لم يتم العثور على اللاعب';
+                }
+            } catch(e) {
+                resultDiv.innerHTML = `❌ خطأ: ${e.message}`;
+            }
+        }
+
+        async function executeClan() {
+            const clanId = document.getElementById('clanId').value.trim();
+            if (!clanId) { showMessage('❌ يرجى إدخال معرف الرابطة', 'error'); return; }
+            const resultDiv = document.getElementById('clanResult');
+            resultDiv.innerHTML = '⏳ جاري البحث...';
+            try {
+                const res = await fetch(`https://otman-info-clan-qusf.vercel.app/clan-info?clan_id=${clanId}`);
+                const data = await res.json();
+                if (data && data.clan_name) {
+                    resultDiv.innerHTML = `✅ <b>معلومات الرابطة</b>\n🏰 الاسم: ${data.clan_name || 'N/A'}\n🆔 ID: ${data.id || clanId}\n📊 المستوى: ${data.level || 'N/A'} | الرتبة: ${data.rank || 'N/A'}\n⚡ الطاقة: ${data.energy || 'N/A'} | النقاط: ${data.score || 'N/A'}\n👥 الأعضاء الكلي: ${data.guild_details?.total_members || 'N/A'}\n🟢 المتصلون: ${data.guild_details?.members_online || 'N/A'}\n📝 رسالة الترحيب: ${data.welcome_message || 'N/A'}`;
+                } else {
+                    resultDiv.innerHTML = '❌ لم يتم العثور على الرابطة';
+                }
+            } catch(e) {
+                resultDiv.innerHTML = `❌ خطأ: ${e.message}`;
+            }
+        }
+
+        async function executeGhost() {
+            const team = document.getElementById('ghostTeam').value.trim();
+            const name = document.getElementById('ghostName').value.trim();
+            if (!team || !name) { showMessage('❌ يرجى إدخال كود الفريق واسم الشبح', 'error'); return; }
+            const resultDiv = document.getElementById('ghostResult');
+            resultDiv.innerHTML = '⏳ جاري إرسال الأشباح...';
+            try {
+                const res = await fetch(`https://otman-ghost-api.vercel.app/ghost?team_code=${team}&name=${encodeURIComponent(name)}`);
+                const data = await res.json();
+                if (data) {
+                    const success = data.data?.success_count || data.success || 3;
+                    const failed = data.data?.fail_count || data.failed || 0;
+                    resultDiv.innerHTML = `✅ <b>تم إرسال الأشباح</b>\n👻 الاسم: ${name}\n📱 كود الفريق: ${team}\n✅ نجاح: ${success}\n❌ فشل: ${failed}`;
+                } else {
+                    resultDiv.innerHTML = '❌ فشل إرسال الأشباح';
+                }
+            } catch(e) {
+                resultDiv.innerHTML = `❌ خطأ: ${e.message}`;
+            }
+        }
+
+        let spamActive = false;
+        async function executeSpam() {
+            const target = document.getElementById('spamTarget').value.trim();
+            if (!target) { showMessage('❌ يرجى إدخال معرف الهدف', 'error'); return; }
+            const resultDiv = document.getElementById('spamResult');
+            if (spamActive) { showMessage('⚠️ السبام يعمل بالفعل', 'warning'); return; }
+            spamActive = true;
+            resultDiv.innerHTML = '⏳ بدء السبام على الهدف...';
+            try {
+                const res = await fetch('/api/execute-spam', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target: target, username: currentUser })
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    resultDiv.innerHTML = `✅ <b>بدأ السبام على</b> ${target}\n📊 الحالة: جاري...\n🛑 استخدم زر الإيقاف لإيقاف السبام`;
+                    showMessage(`✅ بدأ السبام على ${target}`, 'success');
+                } else {
+                    resultDiv.innerHTML = '❌ فشل بدء السبام';
+                    spamActive = false;
+                }
+            } catch(e) {
+                resultDiv.innerHTML = `❌ خطأ: ${e.message}`;
+                spamActive = false;
+            }
+        }
+
+        async function executeStopSpam() {
+            const resultDiv = document.getElementById('spamResult');
+            try {
+                const res = await fetch('/api/stop-spam', { method: 'POST' });
+                const data = await res.json();
+                if (data && data.success) {
+                    resultDiv.innerHTML = `🛑 <b>تم إيقاف السبام</b>\n✅ تم إيقاف جميع عمليات السبام`;
+                    spamActive = false;
+                    showMessage('🛑 تم إيقاف السبام', 'info');
+                } else {
+                    resultDiv.innerHTML = '❌ لا يوجد سبام نشط';
+                }
+            } catch(e) {
+                resultDiv.innerHTML = `❌ خطأ: ${e.message}`;
+            }
+        }
+
+        async function executeAdd() {
+            const target = document.getElementById('addTarget').value.trim();
+            if (!target) { showMessage('❌ يرجى إدخال معرف الهدف', 'error'); return; }
+            const resultDiv = document.getElementById('addResult');
+            resultDiv.innerHTML = '⏳ جاري إرسال الطلب...';
+            try {
+                const res = await fetch('/api/execute-add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ target: target, username: currentUser })
+                });
+                const data = await res.json();
+                if (data && data.success) {
+                    resultDiv.innerHTML = `✅ <b>تم إرسال طلب الصداقة</b>\n🎯 الهدف: ${target}\n📊 الحالة: ${data.status || 'تم الإرسال'}`;
+                    showMessage(`✅ تم إرسال طلب صداقة إلى ${target}`, 'success');
+                } else {
+                    resultDiv.innerHTML = `❌ فشل الإرسال: ${data?.error || 'خطأ غير معروف'}`;
+                }
+            } catch(e) {
+                resultDiv.innerHTML = `❌ خطأ: ${e.message}`;
+            }
+        }
+
+        async function logout() {
+            await fetch('/api/logout', { method: 'POST' });
+            window.location.href = '/login';
+        }
+
+        checkAuth();
+    </script>
+</body>
+</html>

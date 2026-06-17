@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>F7M TEAM - لوحة المسؤول</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+            color: #c8d8f0;
+            user-select: none;
+            overflow-x: hidden;
+            background: #080d1a;
+        }
+
+        .dark-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(145deg, #080d1a, #0c1a30, #080d1a, #0f2040);
+            background-size: 400% 400%;
+            animation: darkMove 20s ease infinite;
+        }
+        @keyframes darkMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glow-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 30% 50%, rgba(0, 80, 180, 0.06), transparent 60%),
+                        radial-gradient(ellipse at 70% 80%, rgba(0, 40, 120, 0.04), transparent 50%);
+            animation: glowPulse 8s ease-in-out infinite;
+        }
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .stars-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .star-particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            opacity: 0;
+            animation: starFloat 8s infinite;
+        }
+        .star-particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .star-particle:nth-child(2) { left: 20%; animation-delay: 1s; }
+        .star-particle:nth-child(3) { left: 30%; animation-delay: 2s; }
+        .star-particle:nth-child(4) { left: 40%; animation-delay: 0.5s; }
+        .star-particle:nth-child(5) { left: 50%; animation-delay: 1.5s; }
+        .star-particle:nth-child(6) { left: 60%; animation-delay: 2.5s; }
+        .star-particle:nth-child(7) { left: 70%; animation-delay: 0.8s; }
+        .star-particle:nth-child(8) { left: 80%; animation-delay: 1.8s; }
+        .star-particle:nth-child(9) { left: 90%; animation-delay: 2.8s; }
+        .star-particle:nth-child(10) { left: 15%; animation-delay: 3s; }
+        .star-particle:nth-child(11) { left: 35%; animation-delay: 0.3s; }
+        .star-particle:nth-child(12) { left: 55%; animation-delay: 1.3s; }
+        .star-particle:nth-child(13) { left: 75%; animation-delay: 2.3s; }
+        .star-particle:nth-child(14) { left: 95%; animation-delay: 0.7s; }
+        .star-particle:nth-child(15) { left: 5%; animation-delay: 1.7s; }
+        @keyframes starFloat {
+            0% { opacity: 0; transform: translateY(0) scale(0.5); }
+            50% { opacity: 0.5; transform: translateY(-80px) scale(1); }
+            100% { opacity: 0; transform: translateY(-160px) scale(0.5); }
+        }
+
+        .click-flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9998;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 120, 255, 0.08), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        .click-flash.active { opacity: 1; transition: opacity 0s; }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 20px;
+            background: rgba(8, 16, 35, 0.8);
+            border-radius: 30px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 80, 180, 0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            transition: box-shadow 0.3s ease;
+        }
+        .header:active { box-shadow: 0 0 80px rgba(0, 80, 200, 0.2); }
+
+        h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #4a8eff, #7b61ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logout-btn {
+            background: linear-gradient(135deg, #ff4444, #cc0000);
+            padding: 10px 25px;
+            width: auto;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            transition: 0.3s;
+        }
+        .logout-btn:hover { transform: translateY(-2px); }
+        .logout-btn:active { transform: scale(0.95); box-shadow: 0 0 60px rgba(255, 0, 0, 0.4); }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: rgba(8, 16, 35, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 20px;
+            border: 1px solid rgba(0, 80, 180, 0.15);
+            transition: 0.3s;
+        }
+        .card:hover { border-color: rgba(0, 80, 180, 0.35); }
+        .card:active { box-shadow: 0 0 60px rgba(0, 80, 200, 0.1); }
+
+        .card h3 {
+            color: #4a8eff;
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            text-align: center;
+            border-bottom: 2px solid rgba(0, 80, 180, 0.15);
+            padding-bottom: 10px;
+        }
+
+        .owner-card { border: 1px solid rgba(255, 106, 0, 0.3); background: rgba(255, 106, 0, 0.05); }
+
+        .input-group { margin-bottom: 15px; }
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 80, 180, 0.2);
+            border-radius: 16px;
+            color: #c8d8f0;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        input:focus, select:focus, textarea:focus {
+            box-shadow: 0 0 30px rgba(0, 80, 200, 0.15);
+            border-color: #4a8eff;
+            outline: none;
+        }
+        input:active, select:active, textarea:active {
+            box-shadow: 0 0 50px rgba(0, 80, 200, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #4a8eff, #7b61ff);
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.3s;
+        }
+        button:hover { transform: translateY(-2px); }
+        button:active { transform: scale(0.95); box-shadow: 0 0 60px rgba(0, 80, 200, 0.4); }
+
+        .danger-btn { background: linear-gradient(135deg, #ff4444, #cc0000); width: auto; margin-top: 20px; }
+
+        .stat {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0, 80, 180, 0.1);
+            padding: 10px 15px;
+            border-radius: 14px;
+            margin-bottom: 8px;
+            border-right: 3px solid #4a8eff;
+            color: #c8d8f0;
+        }
+
+        .keys-container { max-height: 200px; overflow-y: auto; margin-top: 10px; }
+        .key-item {
+            background: rgba(0, 80, 180, 0.08);
+            padding: 8px 12px;
+            margin: 5px 0;
+            border-radius: 12px;
+            color: #c8d8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .delete-key { background: #ff0000; padding: 5px 10px; border-radius: 8px; cursor: pointer; font-size: 12px; transition: 0.3s; }
+        .delete-key:hover { transform: scale(1.05); }
+        .delete-key:active { transform: scale(0.9); box-shadow: 0 0 40px rgba(255, 0, 0, 0.4); }
+
+        .big-timer {
+            background: linear-gradient(135deg, rgba(0, 80, 180, 0.1), rgba(255, 200, 0, 0.05));
+            border: 2px solid rgba(255, 200, 0, 0.3);
+            border-radius: 30px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            transition: 0.3s;
+        }
+        .big-timer:active { box-shadow: 0 0 60px rgba(255, 200, 0, 0.15); }
+
+        .timer-digits { font-size: 2rem; font-weight: bold; color: #ffcc00; font-family: monospace; letter-spacing: 3px; }
+
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: right; border-bottom: 1px solid rgba(0, 80, 180, 0.1); }
+        th { color: #4a8eff; }
+
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+        }
+        .success { background: rgba(0, 212, 255, 0.15); border: 1px solid #00d4ff; color: #00d4ff; }
+        .error { background: rgba(255, 0, 0, 0.15); border: 1px solid red; color: red; }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 80, 180, 0.1);
+            color: #88b0dd;
+            font-size: 0.7rem;
+        }
+
+        @media (max-width: 700px) {
+            .cards-grid { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dark-bg"></div>
+    <div class="stars-layer">
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div>
+    </div>
+    <div class="glow-layer"></div>
+    <div class="click-flash" id="clickFlash"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>👑 ADMIN PANEL</h1>
+            <button class="logout-btn" onclick="logout()">🚪 خروج</button>
+        </div>
+
+        <div class="big-timer">
+            <h3>⏰ صلاحية المالك</h3>
+            <div class="timer-digits" id="ownerCountdown">--:--:--:--</div>
+            <div class="timer-label">(أيام : ساعات : دقائق : ثواني)</div>
+        </div>
+
+        <div class="cards-grid">
+            <!-- معلومات المالك -->
+            <div class="card owner-card">
+                <h3>👑 معلومات المالك</h3>
+                <div class="input-group"><input type="text" id="ownerId" placeholder="أيدي المالك"></div>
+                <div class="input-group"><input type="text" id="ownerName" placeholder="اسم المالك"></div>
+                <div class="input-group"><input type="text" id="ownerUsername" placeholder="يوزر المالك (بدون @)"></div>
+                <button onclick="updateOwnerInfo()">💾 حفظ</button>
+            </div>
+
+            <!-- إدارة مفاتيح PRO -->
+            <div class="card owner-card">
+                <h3>🔑 إدارة مفاتيح PRO</h3>
+                <div class="stat"><span>المفاتيح المتبقية:</span><span id="keysCount">0</span></div>
+                <div class="stat"><span>إجمالي المفاتيح:</span><span id="totalKeys">0</span></div>
+                <div class="input-group">
+                    <label>مدة الصلاحية (أيام)</label>
+                    <select id="keyExpiryDays">
+                        <option value="1">يوم</option>
+                        <option value="7" selected>7 أيام</option>
+                        <option value="14">14 يوم</option>
+                        <option value="30">30 يوم</option>
+                        <option value="90">90 يوم</option>
+                    </select>
+                </div>
+                <button onclick="generateKey()">➕ إنشاء مفتاح PRO</button>
+                <button onclick="refreshKeys()">🔍 عرض الكل</button>
+                <div id="allKeysList" class="keys-container"></div>
+            </div>
+
+            <!-- إنشاء حساب صالح للجميع -->
+            <div class="card owner-card">
+                <h3>🔓 إنشاء حساب صالح للجميع</h3>
+                <p class="text-muted" style="font-size:0.75rem; margin-bottom:10px;">هذا الحساب سيكون صالحاً لكل من يدخل به، مع صلاحية PRO لمدة محددة</p>
+                <div class="input-group">
+                    <label>👤 اسم المستخدم (للجميع)</label>
+                    <input type="text" id="publicUsername" placeholder="مثال: public_user">
+                </div>
+                <div class="input-group">
+                    <label>🔑 كلمة السر</label>
+                    <input type="text" id="publicPassword" placeholder="مثال: public_pass">
+                </div>
+                <div class="input-group">
+                    <label>📅 مدة الصلاحية (أيام)</label>
+                    <input type="number" id="publicExpiryDays" value="30" min="1">
+                </div>
+                <button onclick="createPublicAccount()" style="background:linear-gradient(135deg,#ff6b00,#ff8800);">
+                    🌐 إنشاء حساب عام
+                </button>
+                <div id="publicAccountResult" class="mt-1 text-muted" style="font-size:0.75rem;"></div>
+            </div>
+
+            <!-- رسائل البوت -->
+            <div class="card owner-card">
+                <h3>📝 رسائل البوت العامة</h3>
+                <div class="input-group"><textarea id="welcomeMessage" rows="3" placeholder="رسالة الترحيب"></textarea></div>
+                <div class="input-group"><textarea id="helpMessage" rows="3" placeholder="رسالة المساعدة"></textarea></div>
+                <button onclick="updateMessages()">💾 حفظ</button>
+            </div>
+        </div>
+
+        <!-- جميع المستخدمين -->
+        <div class="card">
+            <h3>📋 جميع المستخدمين</h3>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr><th>اسم المستخدم</th><th>الإصدار</th><th>البوت</th><th>الصلاحية</th><th>الإجراءات</th></tr>
+                    </thead>
+                    <tbody id="usersList"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="footer">👨‍💻 F7M TEAM | تواصل: <strong>@F7M_TEAM</strong></div>
+    </div>
+
+    <script>
+        document.addEventListener('click', function(e) {
+            const flash = document.getElementById('clickFlash');
+            flash.style.setProperty('--mx', e.clientX + 'px');
+            flash.style.setProperty('--my', e.clientY + 'px');
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 150);
+        });
+
+        const ADMIN_SECRET_CODE = "STRAVEX2025";
+        let expiryInterval = null;
+
+        async function checkAuth() {
+            try {
+                const res = await fetch('/api/check-auth');
+                const data = await res.json();
+                if (!data.logged_in || !data.is_admin) {
+                    location.href = '/login';
+                }
+            } catch(e) {
+                location.href = '/login';
+            }
+        }
+
+        function showMessage(msg, type) {
+            const d = document.createElement('div');
+            d.className = `message ${type}`;
+            d.innerText = msg;
+            document.body.appendChild(d);
+            setTimeout(() => d.remove(), 3000);
+        }
+
+        async function apiCall(endpoint, data) {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            return res.json();
+        }
+
+        // ===== إنشاء حساب عام =====
+        async function createPublicAccount() {
+            const username = document.getElementById('publicUsername').value.trim();
+            const password = document.getElementById('publicPassword').value.trim();
+            const expiryDays = parseInt(document.getElementById('publicExpiryDays').value) || 30;
+
+            if (!username || !password) {
+                showMessage('❌ يرجى إدخال اسم المستخدم وكلمة السر', 'error');
+                return;
+            }
+
+            const result = await apiCall('/api/admin/create-public-account', {
+                username: username,
+                password: password,
+                expiry_days: expiryDays,
+                admin_key: ADMIN_SECRET_CODE
+            });
+
+            if (result.success) {
+                document.getElementById('publicAccountResult').innerHTML = `✅ تم إنشاء الحساب العام <b>${username}</b> لمدة ${expiryDays} يوم<br>🔑 كلمة السر: <code>${password}</code>`;
+                showMessage('✅ تم إنشاء الحساب العام بنجاح', 'success');
+                loadUsers();
+            } else {
+                showMessage(result.error || '❌ فشل الإنشاء', 'error');
+            }
+        }
+
+        async function generateKey() {
+            const days = parseInt(document.getElementById('keyExpiryDays').value);
+            const newKey = `PRO-${Math.random().toString(36).substring(2, 10).toUpperCase()}-${Date.now()}`;
+            const res = await apiCall('/api/generate-pro-key', { key: newKey, expiry_days: days, admin_key: ADMIN_SECRET_CODE });
+            if (res.success) {
+                showMessage(`✅ تم إنشاء مفتاح PRO: ${newKey}`, 'success');
+                await refreshKeys();
+            } else {
+                showMessage(res.error || '❌ فشل', 'error');
+            }
+        }
+
+        async function deleteKey(key) {
+            if (confirm(`حذف المفتاح ${key}؟`)) {
+                const res = await apiCall('/api/delete-pro-key', { key: key, admin_key: ADMIN_SECRET_CODE });
+                if (res.success) {
+                    showMessage('✅ تم الحذف', 'success');
+                    await refreshKeys();
+                } else {
+                    showMessage(res.error || 'فشل الحذف', 'error');
+                }
+            }
+        }
+
+        async function updateOwnerInfo() {
+            const res = await apiCall('/api/update-owner-info', {
+                owner_id: document.getElementById('ownerId').value,
+                owner_name: document.getElementById('ownerName').value,
+                owner_username: document.getElementById('ownerUsername').value,
+                admin_key: ADMIN_SECRET_CODE
+            });
+            if (res.success) showMessage('✅ تم حفظ معلومات المالك', 'success');
+            else showMessage(res.error || 'فشل الحفظ', 'error');
+        }
+
+        async function updateMessages() {
+            const res = await apiCall('/api/update-messages', {
+                welcome_message: document.getElementById('welcomeMessage').value,
+                help_message: document.getElementById('helpMessage').value,
+                admin_key: ADMIN_SECRET_CODE
+            });
+            if (res.success) showMessage('✅ تم حفظ الرسائل العامة', 'success');
+            else showMessage(res.error || 'فشل الحفظ', 'error');
+        }
+
+        async function toggleUser(username, currentStatus) {
+            const res = await apiCall('/api/admin/toggle-user', { username, active: !currentStatus, admin_key: ADMIN_SECRET_CODE });
+            if (res.success) {
+                showMessage(`✅ تم ${!currentStatus ? 'تفعيل' : 'تعطيل'} المستخدم`, 'success');
+                await loadUsers();
+            } else {
+                showMessage(res.error || 'فشل', 'error');
+            }
+        }
+
+        async function togglePremium(username, currentPremium) {
+            const res = await apiCall('/api/admin/toggle-premium', { username, premium: !currentPremium, admin_key: ADMIN_SECRET_CODE });
+            if (res.success) {
+                showMessage(`✅ تم ${!currentPremium ? 'ترقية' : 'إزالة'} PRO عن المستخدم`, 'success');
+                await loadUsers();
+            } else {
+                showMessage(res.error || 'فشل', 'error');
+            }
+        }
+
+        async function refreshKeys() {
+            const keys = await apiCall('/api/get-all-pro-keys', { admin_key: ADMIN_SECRET_CODE });
+            document.getElementById('keysCount').innerText = keys.available_count || 0;
+            document.getElementById('totalKeys').innerText = keys.total || 0;
+            let html = '';
+            if (keys.keys && keys.keys.length > 0) {
+                keys.keys.forEach(k => {
+                    const status = k.used ? '✅ مستخدم' : '🟢 جديد';
+                    html += `<div class="key-item">🔑 ${k.key.substring(0, 35)}... (${status}) <span class="delete-key" onclick="deleteKey('${k.key}')">🗑️</span></div>`;
+                });
+            } else {
+                html = '<div class="key-item">لا توجد مفاتيح PRO</div>';
+            }
+            document.getElementById('allKeysList').innerHTML = html;
+        }
+
+        async function loadUsers() {
+            const res = await fetch('/api/admin/users');
+            const data = await res.json();
+            if (data.success && data.users) {
+                let html = '';
+                data.users.forEach(u => {
+                    const expiry = u.expiry_date ? new Date(u.expiry_date).toLocaleDateString('ar') : 'غير محددة';
+                    html += `<tr>
+                        <td>${u.username}</td>
+                        <td>${u.is_pro ? '⭐ PRO' : '📖 مجاني'}</td>
+                        <td>${u.has_token ? '✅ مفعل' : '❌ غير مفعل'}</td>
+                        <td>${expiry}</td>
+                        <td>
+                            <button onclick="toggleUser('${u.username}', ${u.active})" style="background:${u.active ? '#ff4444' : '#00aa44'}">${u.active ? 'تعطيل' : 'تفعيل'}</button>
+                            <button onclick="togglePremium('${u.username}', ${u.is_pro})" style="margin-top:5px;background:#ffcc00;color:#1a1a2a">${u.is_pro ? 'إزالة PRO' : 'ترقية PRO'}</button>
+                        </td>
+                    </tr>`;
+                });
+                document.getElementById('usersList').innerHTML = html;
+            }
+        }
+
+        async function loadOwnerInfo() {
+            const owner = await apiCall('/api/get-owner-info', {});
+            document.getElementById('ownerId').value = owner.owner_id || '';
+            document.getElementById('ownerName').value = owner.owner_name || '';
+            document.getElementById('ownerUsername').value = owner.owner_username || '';
+            document.getElementById('welcomeMessage').value = owner.welcome_message || '';
+            document.getElementById('helpMessage').value = owner.help_message || '';
+        }
+
+        function startOwnerTimer() {
+            if (expiryInterval) clearInterval(expiryInterval);
+            function update() {
+                const countdownEl = document.getElementById('ownerCountdown');
+                if (countdownEl) countdownEl.innerHTML = `99:23:59:59`;
+            }
+            update();
+            expiryInterval = setInterval(update, 1000);
+        }
+
+        function logout() {
+            if (expiryInterval) clearInterval(expiryInterval);
+            fetch('/api/logout', { method: 'POST' }).then(() => location.href = '/login');
+        }
+
+        async function init() {
+            await checkAuth();
+            await loadOwnerInfo();
+            await refreshKeys();
+            await loadUsers();
+            startOwnerTimer();
+        }
+
+        init();
+    </script>
+</body>
+</html>

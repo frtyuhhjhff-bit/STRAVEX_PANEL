@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+    <title>F7M TEAM - إنشاء حساب</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #c8d8f0;
+            user-select: none;
+            overflow: hidden;
+            background: #080d1a;
+        }
+
+        .dark-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            background: linear-gradient(145deg, #080d1a, #0c1a30, #080d1a, #0f2040);
+            background-size: 400% 400%;
+            animation: darkMove 20s ease infinite;
+        }
+        @keyframes darkMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glow-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            background: radial-gradient(ellipse at 30% 50%, rgba(0, 80, 180, 0.06), transparent 60%),
+                        radial-gradient(ellipse at 70% 80%, rgba(0, 40, 120, 0.04), transparent 50%);
+            animation: glowPulse 8s ease-in-out infinite;
+        }
+        @keyframes glowPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .stars-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        .star-particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            opacity: 0;
+            animation: starFloat 8s infinite;
+        }
+        .star-particle:nth-child(1) { left: 10%; animation-delay: 0s; }
+        .star-particle:nth-child(2) { left: 20%; animation-delay: 1s; }
+        .star-particle:nth-child(3) { left: 30%; animation-delay: 2s; }
+        .star-particle:nth-child(4) { left: 40%; animation-delay: 0.5s; }
+        .star-particle:nth-child(5) { left: 50%; animation-delay: 1.5s; }
+        .star-particle:nth-child(6) { left: 60%; animation-delay: 2.5s; }
+        .star-particle:nth-child(7) { left: 70%; animation-delay: 0.8s; }
+        .star-particle:nth-child(8) { left: 80%; animation-delay: 1.8s; }
+        .star-particle:nth-child(9) { left: 90%; animation-delay: 2.8s; }
+        .star-particle:nth-child(10) { left: 15%; animation-delay: 3s; }
+        .star-particle:nth-child(11) { left: 35%; animation-delay: 0.3s; }
+        .star-particle:nth-child(12) { left: 55%; animation-delay: 1.3s; }
+        .star-particle:nth-child(13) { left: 75%; animation-delay: 2.3s; }
+        .star-particle:nth-child(14) { left: 95%; animation-delay: 0.7s; }
+        .star-particle:nth-child(15) { left: 5%; animation-delay: 1.7s; }
+        @keyframes starFloat {
+            0% { opacity: 0; transform: translateY(0) scale(0.5); }
+            50% { opacity: 0.5; transform: translateY(-80px) scale(1); }
+            100% { opacity: 0; transform: translateY(-160px) scale(0.5); }
+        }
+
+        .click-flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9998;
+            pointer-events: none;
+            background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(0, 120, 255, 0.08), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        .click-flash.active { opacity: 1; transition: opacity 0s; }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(8, 16, 35, 0.8);
+            border-radius: 30px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(0, 80, 180, 0.2);
+        }
+        .header:active { box-shadow: 0 0 60px rgba(0, 80, 200, 0.15); }
+
+        h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #4a8eff, #7b61ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 10px;
+        }
+        .sub { color: #88b0dd; font-size: 0.9rem; }
+
+        .card {
+            background: rgba(8, 16, 35, 0.7);
+            backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 30px;
+            border: 1px solid rgba(0, 80, 180, 0.15);
+            transition: 0.3s;
+        }
+        .card:active { box-shadow: 0 0 60px rgba(0, 80, 200, 0.1); }
+
+        .card h3 {
+            color: #4a8eff;
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            text-align: center;
+            border-bottom: 2px solid rgba(0, 80, 180, 0.15);
+            padding-bottom: 12px;
+        }
+
+        .free-key-info {
+            background: linear-gradient(135deg, #00aa44, #006633);
+            text-align: center;
+            padding: 12px;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(0, 255, 136, 0.15);
+        }
+        .free-key-info span { color: #00ff88; font-weight: bold; }
+
+        .input-group { margin-bottom: 20px; }
+        input {
+            width: 100%;
+            padding: 14px 18px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(0, 80, 180, 0.2);
+            border-radius: 16px;
+            color: #c8d8f0;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+        }
+        input:focus {
+            border-color: #4a8eff;
+            box-shadow: 0 0 30px rgba(0, 80, 200, 0.2);
+        }
+        input:active { box-shadow: 0 0 50px rgba(0, 80, 200, 0.25); }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #4a8eff, #7b61ff);
+            border: none;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: 0.3s;
+            box-shadow: 0 0 20px rgba(0, 80, 200, 0.2);
+        }
+        button:hover { transform: translateY(-2px); }
+        button:active { transform: scale(0.95); box-shadow: 0 0 60px rgba(0, 80, 200, 0.4); }
+
+        .switch {
+            text-align: center;
+            margin-top: 20px;
+            color: #4a8eff;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.3s;
+        }
+        .switch:hover { text-decoration: underline; color: #88b0dd; }
+        .switch:active { color: #fff; }
+
+        .contact {
+            text-align: center;
+            font-size: 0.7rem;
+            margin-top: 15px;
+            color: #88b0dd;
+        }
+        .contact strong { color: #4a8eff; }
+
+        .message {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            z-index: 9999;
+            backdrop-filter: blur(10px);
+        }
+        .success { background: rgba(0, 212, 255, 0.15); border: 1px solid #00d4ff; color: #00d4ff; }
+        .error { background: rgba(255, 0, 0, 0.15); border: 1px solid red; color: red; }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(0, 80, 180, 0.1);
+            color: #88b0dd;
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="dark-bg"></div>
+    <div class="stars-layer">
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div><div class="star-particle"></div>
+        <div class="star-particle"></div>
+    </div>
+    <div class="glow-layer"></div>
+    <div class="click-flash" id="clickFlash"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>F7M TEAM PANEL</h1>
+            <p class="sub">نظام متكامل لإدارة بوتات فري فاير</p>
+        </div>
+        <div class="card">
+            <h3>📝 إنشاء حساب جديد</h3>
+            <div class="free-key-info"><span>🎁 التسجيل مجاني تماماً!</span></div>
+            <div class="input-group">
+                <input type="text" id="regUsername" placeholder="اسم المستخدم">
+            </div>
+            <div class="input-group">
+                <input type="password" id="regPassword" placeholder="كلمة السر">
+            </div>
+            <div class="input-group">
+                <input type="text" id="regKey" placeholder="مفتاح PRO (اختياري)">
+            </div>
+            <button onclick="register()">تسجيل</button>
+            <div class="switch" onclick="location.href='/login'">لديك حساب؟ سجل دخول</div>
+            <div class="contact">💡 يمكنك التسجيل مجاناً، ثم استخدام مفتاح PRO للترقية</div>
+        </div>
+        <div class="footer">👨‍💻 F7M TEAM | تواصل: <strong>@F7M_TEAM</strong></div>
+    </div>
+
+    <script>
+        document.addEventListener('click', function(e) {
+            const flash = document.getElementById('clickFlash');
+            flash.style.setProperty('--mx', e.clientX + 'px');
+            flash.style.setProperty('--my', e.clientY + 'px');
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 150);
+        });
+
+        function showMessage(msg, type) {
+            const d = document.createElement('div');
+            d.className = `message ${type}`;
+            d.innerText = msg;
+            document.body.appendChild(d);
+            setTimeout(() => d.remove(), 3000);
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value.trim();
+            const key = document.getElementById('regKey').value.trim().toUpperCase();
+            if (!username || !password) {
+                showMessage('❌ يرجى إدخال اسم المستخدم وكلمة السر', 'error');
+                return;
+            }
+            showMessage('⏳ جاري التسجيل...', 'success');
+            try {
+                const res = await fetch('/api/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password, key: key || 'FREE-KEY' })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    if (key && key !== 'FREE-KEY') {
+                        showMessage('✅ تم التسجيل والترقية إلى PRO بنجاح', 'success');
+                    } else {
+                        showMessage('✅ تم التسجيل بنجاح (نسخة مجانية)', 'success');
+                    }
+                    setTimeout(() => location.href = '/login', 1500);
+                } else {
+                    showMessage(data.error || 'فشل التسجيل', 'error');
+                }
+            } catch(e) {
+                showMessage('خطأ في الاتصال بالخادم', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

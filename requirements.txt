@@ -1,0 +1,9 @@
+Flask>=3.0.0
+Werkzeug>=3.0.0
+pyTelegramBotAPI==4.16.1
+requests==2.32.3
+pycryptodome==3.21.0
+cryptography==44.0.0
+protobuf==5.29.3
+urllib3==2.3.0
+protobuf-decoder>=0.0.3
